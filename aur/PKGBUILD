@@ -53,6 +53,7 @@ makedepends=(
   'python'
   'nodejs>=26.12.1'
   'npm'
+  'pnpm'
   'gcc'
   'make'
   'rust'

@@ -10,6 +10,7 @@ pkgbase = t3-code-no-telemetry
 	makedepends = python
 	makedepends = nodejs>=26.12.1
 	makedepends = npm
+	makedepends = pnpm
 	makedepends = gcc
 	makedepends = make
 	makedepends = rust

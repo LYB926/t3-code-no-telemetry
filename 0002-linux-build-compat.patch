@@ -8,8 +8,8 @@ diff --git a/apps/web/src/index.css b/apps/web/src/index.css
  @import "tailwindcss";
 +@source not "../node_modules";
  
- @custom-variant dark (&:is(.dark, .dark *));
- @custom-variant light (&:not(.dark, .dark *));
+ /* Resizing changes this value every frame. Only width consumers opt into inheriting it. */
+ @property --resizable-width {
 diff --git a/scripts/linux-glibc.ts b/scripts/linux-glibc.ts
 --- a/scripts/linux-glibc.ts
 +++ b/scripts/linux-glibc.ts

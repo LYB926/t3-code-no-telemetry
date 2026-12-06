@@ -36,6 +36,37 @@ class TestVerifyArtifactText(unittest.TestCase):
             self.assertEqual(report.findings, [])
             self.assertEqual(report.scanned_files, 2)
 
+    def test_skips_top_level_mobile_apps_but_scans_nested_mobile_dirs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Top-level mobile workspaces are skipped during source-tree scans.
+            for rel in (
+                "apps/mobile/src/cloud/config.ts",
+                "apps/mobile-nitro/src/cloud/config.ts",
+            ):
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text('export const KEY = "pk_live_Y2xlcmsudDMuY29kZXMk";\n', encoding="utf-8")
+
+            desktop_clean = root / "apps/desktop/src/main.ts"
+            desktop_clean.parent.mkdir(parents=True, exist_ok=True)
+            desktop_clean.write_text("export const ok = true;\n", encoding="utf-8")
+
+            clean_report = verify_artifact(root)
+            self.assertTrue(clean_report.ok)
+            self.assertEqual(clean_report.scanned_files, 1)
+
+            # Nested mobile/ directory inside apps/web MUST still be scanned.
+            nested_leak = root / "apps/web/src/mobile/leak.ts"
+            nested_leak.parent.mkdir(parents=True, exist_ok=True)
+            nested_leak.write_text('export const KEY = "pk_live_Y2xlcmsudDMuY29kZXMk";\n', encoding="utf-8")
+
+            leak_report = verify_artifact(root)
+            self.assertFalse(leak_report.ok)
+            self.assertEqual(len(leak_report.findings), 1)
+            self.assertEqual(leak_report.findings[0].path, "apps/web/src/mobile/leak.ts")
+            self.assertEqual(leak_report.findings[0].rule, "clerk-publishable-key")
+
     def test_detects_all_forbidden_patterns_in_text(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

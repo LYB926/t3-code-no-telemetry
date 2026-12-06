@@ -443,8 +443,11 @@ def _collect_audit_files(source_dir: Path) -> tuple[str, ...]:
     """List upstream non-test files under ``telemetry/`` or ``cloud/`` dirs for PR review."""
     found: list[str] = []
     for dirpath, dirnames, filenames in os.walk(source_dir, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in _AUDIT_SKIP_DIRS)
         rel_dir = Path(dirpath).relative_to(source_dir)
+        pruned = [d for d in dirnames if d not in _AUDIT_SKIP_DIRS]
+        if rel_dir.parts == ("apps",):
+            pruned = [d for d in pruned if d != "mobile" and not d.startswith("mobile-")]
+        dirnames[:] = sorted(pruned)
         parts = set(rel_dir.parts)
         if not (parts & {"telemetry", "cloud"}):
             continue

@@ -254,8 +254,13 @@ def verify_artifact(
         return VerifyReport(scanned_files=scanned_files, findings=findings)
 
     for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in _VERIFY_SKIP_DIRS)
         current_dir = Path(dirpath)
+        rel_dir_parts = current_dir.relative_to(root).parts
+        pruned = [d for d in dirnames if d not in _VERIFY_SKIP_DIRS]
+        if rel_dir_parts == ("apps",):
+            # Linux desktop/server builds never include iOS/Android mobile apps (apps/mobile, apps/mobile-nitro, etc.).
+            pruned = [d for d in pruned if d != "mobile" and not d.startswith("mobile-")]
+        dirnames[:] = sorted(pruned)
         for filename in sorted(filenames):
             file_path = current_dir / filename
             if file_path.is_symlink() or not file_path.is_file():

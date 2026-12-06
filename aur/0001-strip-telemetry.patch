@@ -107,7 +107,7 @@ diff --git a/apps/server/src/telemetry/AnalyticsService.ts b/apps/server/src/tel
 -  ["docker-desktop", "docker-desktop"],
 -] as const;
 -
--export const wslDistroFamily = (distroName: string): string | undefined => {
+-const wslDistroFamily = (distroName: string): string | undefined => {
 -  const name = distroName.trim().toLowerCase();
 -  if (name === "") return undefined;
 -  return WSL_DISTRO_FAMILIES.find(([prefix]) => name.startsWith(prefix))?.[1] ?? "other";
@@ -587,7 +587,7 @@ diff --git a/apps/web/src/connection/platform.ts b/apps/web/src/connection/platf
  import { msg } from "gt-react";
  import {
    ClientCapabilities,
-@@ -349,20 +350,9 @@
+@@ -389,20 +390,9 @@
    },
  );
  
@@ -964,7 +964,7 @@ diff --git a/apps/server/src/cloud/publicConfig.ts b/apps/server/src/cloud/publi
 +  return null;
  }
  
- export function makeRelayUrlConfig(fallback = buildTimeRelayUrl) {
+ function makeRelayUrlConfig(fallback = buildTimeRelayUrl) {
 @@ -218,8 +212,4 @@
  
  export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();

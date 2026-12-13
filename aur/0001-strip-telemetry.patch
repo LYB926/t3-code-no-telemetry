@@ -872,7 +872,7 @@ diff --git a/apps/web/src/cloud/publicConfig.ts b/apps/web/src/cloud/publicConfi
  import {
    clerkFrontendApiHostnameFromPublishableKey,
    relayClerkTokenOptions,
-@@ -79,51 +80,16 @@
+@@ -89,50 +90,16 @@
    return serverRelayTelemetry ?? (isHostedStaticApp() ? true : null);
  }
  
@@ -897,8 +897,7 @@ diff --git a/apps/web/src/cloud/publicConfig.ts b/apps/web/src/cloud/publicConfi
 +  return null;
  }
  
- export function hasCloudPublicConfig(): boolean {
--  const config = resolveCloudPublicConfig();
+ export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boolean {
 -  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
 -    return false;
 -  }

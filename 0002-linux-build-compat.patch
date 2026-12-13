@@ -15,7 +15,7 @@ diff --git a/scripts/linux-glibc.ts b/scripts/linux-glibc.ts
 +++ b/scripts/linux-glibc.ts
 @@ -1,3 +1,4 @@
 +// @t3-no-telemetry-patched
- // @effect-diagnostics nodeBuiltinImport:off globalConsole:off - Runs in electron-builder's Node afterPack hook.
+ // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- Runs in electron-builder's Node afterPack hook.
  import * as NodeChildProcess from "node:child_process";
  import * as NodeFSP from "node:fs/promises";
 @@ -5,7 +6,7 @@

@@ -1,6 +1,6 @@
 pkgbase = t3-code-no-telemetry
 	pkgdesc = T3 Code desktop application built from source with telemetry, device tracking, and cloud auth stripped
-	pkgver = 0.1.15
+	pkgver = 0.1.16
 	pkgrel = 1
 	url = https://github.com/pingdotgg/t3code
 	arch = x86_64
@@ -48,11 +48,11 @@ pkgbase = t3-code-no-telemetry
 	optdepends = openai-codex: use the system-installed Codex CLI
 	options = !strip
 	options = !debug
-	source = t3code-v0.1.15.tar.gz::https://github.com/pingdotgg/t3code/archive/refs/tags/v0.1.15.tar.gz
+	source = t3code-v0.1.16.tar.gz::https://github.com/pingdotgg/t3code/archive/refs/tags/v0.1.16.tar.gz
 	source = 0001-strip-telemetry.patch
 	source = 0002-linux-build-compat.patch
-	sha256sums = 8f2a94c4561207f10fcb9978a9ff729720c88eef00b32a0ab0c94d808f9ad58c
-	sha256sums = b8586e75680a2830606fd3988b47ef3f845973426c490b11a2cd17a129d98234
-	sha256sums = 2d8d357c64fa2da4c0bbbcac1f9fb862d63a29d91c3f0e22d665bb59abf0992e
+	sha256sums = 420cd72c3da43248364146d874b0e537da1f7a6cb2173c6d98a9dad488e0cf1d
+	sha256sums = a249550eab8a96283d2da3c87d49c0bd7f360cc1be715e9582e8382e3361207b
+	sha256sums = c56e27c008e879c9430d1cd8edc5a779fedb9f947bc4adeb79658ef5170129a7
 
 pkgname = t3-code-no-telemetry

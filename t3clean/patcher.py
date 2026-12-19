@@ -880,22 +880,27 @@ def _patch_web_cloud_public_config(original: str) -> tuple[str, str]:
     return _patch_prepend_marker(updated), "hard-locked web cloud and relay tracing config off"
 
 
-def _patch_server_cloud_public_config(original: str) -> tuple[str, str]:
-    """Rule 6b: Hard-lock server cloud and relay tracing public config to disabled."""
+def _patch_server_has_cloud_public_config(original: str) -> tuple[str, str]:
+    """Rule 6b: Hard-lock server hasCloudPublicConfig flag to disabled."""
     updated = _ts_replace_const_declaration(
         original,
         re.compile(r"^[ \t]*export\s+const\s+hasCloudPublicConfig\b", re.MULTILINE),
         replacement="export const hasCloudPublicConfig: boolean = false;",
-        anchor_desc="[cloud-public-config] apps/server/src/cloud/publicConfig.ts: export const hasCloudPublicConfig",
+        anchor_desc="[cloud-public-config] apps/server/src/cloud/hasCloudPublicConfig.ts: export const hasCloudPublicConfig",
     )
+    return _patch_prepend_marker(updated), "hard-locked server cloud public config flag off"
+
+
+def _patch_server_cloud_public_config(original: str) -> tuple[str, str]:
+    """Rule 6c: Hard-lock server relay client tracing config to disabled."""
     updated = _ts_replace_function_body(
-        updated,
+        original,
         func_name="resolveRelayClientTracingConfig",
         new_body_lines="return null;",
         anchor_desc="[cloud-public-config] apps/server/src/cloud/publicConfig.ts: export function resolveRelayClientTracingConfig",
         fallback_return_type=_RELAY_TRACING_RETURN_TYPE,
     )
-    return _patch_prepend_marker(updated), "hard-locked server cloud and relay tracing config off"
+    return _patch_prepend_marker(updated), "hard-locked server relay tracing config off"
 
 
 _BUILD_COMPAT_RULES = frozenset({"tailwind-source-ignore", "linux-glibc-ceiling"})
@@ -958,6 +963,11 @@ def _build_patch_plan(opts: PatchOptions) -> list[_PatchPlanEntry]:
                     "cloud-public-config",
                     "apps/web/src/cloud/publicConfig.ts",
                     _patch_web_cloud_public_config,
+                ),
+                (
+                    "cloud-public-config",
+                    "apps/server/src/cloud/hasCloudPublicConfig.ts",
+                    _patch_server_has_cloud_public_config,
                 ),
                 (
                     "cloud-public-config",

@@ -171,6 +171,11 @@ def _write_mock_upstream_tree(root: Path, *, vp_version: str | None = "1.8.0") -
             '  return Boolean(key);\n'
             '}\n'
         ),
+        "apps/server/src/cloud/hasCloudPublicConfig.ts": (
+            'export const hasCloudPublicConfig = Boolean(\n'
+            '  process.env.T3CODE_RELAY_URL && process.env.T3CODE_CLERK_PUBLISHABLE_KEY,\n'
+            ');\n'
+        ),
         "apps/server/src/cloud/publicConfig.ts": (
             'export function resolveRelayClientTracingConfig(\n'
             '  env: Readonly<Record<string, string | undefined>> = process.env,\n'
@@ -178,9 +183,7 @@ def _write_mock_upstream_tree(root: Path, *, vp_version: str | None = "1.8.0") -
             ') {\n'
             '  return env.X ? fallback : null;\n'
             '}\n'
-            'export const hasCloudPublicConfig = Boolean(\n'
-            '  process.env.T3CODE_RELAY_URL && process.env.T3CODE_CLERK_PUBLISHABLE_KEY,\n'
-            ');\n'
+            'export { hasCloudPublicConfig };\n'
         ),
         # Rules 7 & 8 — MUST remain untouched
         "apps/server/src/provider/ModelManifest.ts": (

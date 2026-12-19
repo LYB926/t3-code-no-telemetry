@@ -19,7 +19,7 @@ The patch generator itself lives in [`t3clean/patcher.py`](t3clean/patcher.py), 
 | 3 | Web device ID & WebSocket tracking params | `apps/web/src/connection/platform.ts`<br>`packages/client-runtime/src/authorization/remote.ts` | Stripped | `0001-strip-telemetry.patch` |
 | 4 | Relay OTLP tracing (Axiom) | `packages/shared/src/relayTracing.ts` | Stripped | `0001-strip-telemetry.patch` |
 | 5 | Desktop auto-updater | `apps/desktop/src/updates/DesktopUpdatePolicy.ts` | Disabled | `0001-strip-telemetry.patch` |
-| 6 | Clerk auth & T3 Connect cloud hooks | `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | Disabled | `0001-strip-telemetry.patch` |
+| 6 | Clerk auth & T3 Connect cloud hooks | `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/hasCloudPublicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | Disabled | `0001-strip-telemetry.patch` |
 | 7 | Model capability manifest & provider CLI checks | `apps/server/src/provider/ModelManifest.ts` | Kept as-is | — |
 | 8 | Model pricing table (LiteLLM) | `apps/server/src/usage/UsageService.ts` | Kept as-is | — |
 | 9 | Tailwind CSS v4 source-scan OOM fix | `apps/web/src/index.css` | Patched | `0002-linux-build-compat.patch` |
@@ -112,6 +112,7 @@ The patch generator itself lives in [`t3clean/patcher.py`](t3clean/patcher.py), 
 
 - **Target files**:
   - `apps/web/src/cloud/publicConfig.ts`
+  - `apps/server/src/cloud/hasCloudPublicConfig.ts`
   - `apps/server/src/cloud/publicConfig.ts`
 - **What upstream does**:
   - Reads Clerk publishable keys and T3 Connect relay URLs from `.env`, `.env.local`, build-time variables (`scripts/lib/public-config.ts`), or runtime environment variables.

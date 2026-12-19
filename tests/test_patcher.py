@@ -356,6 +356,10 @@ export function resolveRelayClientTracingConfig(
   return null;
 }
 
+export { hasCloudPublicConfig };
+"""
+
+SAMPLE_SERVER_HAS_CLOUD_PUBLIC_CONFIG_TS = """\
 export const hasCloudPublicConfig = Boolean(
   (process.env.T3CODE_RELAY_URL ?? "") &&
   (process.env.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() || "pk_live_1234567890abcdef") &&
@@ -404,6 +408,7 @@ def _write_mock_tree(root: Path, *, legacy_v0111: bool = False) -> None:
         "apps/web/src/index.css": SAMPLE_WEB_INDEX_CSS,
         "apps/desktop/src/updates/DesktopUpdatePolicy.ts": SAMPLE_DESKTOP_UPDATE_POLICY_TS,
         "apps/web/src/cloud/publicConfig.ts": SAMPLE_WEB_PUBLIC_CONFIG_TS,
+        "apps/server/src/cloud/hasCloudPublicConfig.ts": SAMPLE_SERVER_HAS_CLOUD_PUBLIC_CONFIG_TS,
         "apps/server/src/cloud/publicConfig.ts": SAMPLE_SERVER_PUBLIC_CONFIG_TS,
         "apps/server/src/provider/ModelManifest.ts": SAMPLE_MODEL_MANIFEST_TS,
         "apps/server/src/usage/UsageService.ts": SAMPLE_USAGE_SERVICE_TS,
@@ -510,7 +515,7 @@ class TestPatchSourceTree(unittest.TestCase):
             self.assertFalse(pre_report.ok)
 
             results = patch_source_tree(root)
-            self.assertEqual(len(results), 10)
+            self.assertEqual(len(results), 11)
             self.assertTrue(all(isinstance(r, FilePatchResult) for r in results))
             self.assertTrue(all(r.changed and not r.already_patched for r in results))
 
@@ -596,9 +601,13 @@ class TestPatchSourceTree(unittest.TestCase):
             self.assertIn("return null;", web_cloud)
             self.assertIn("export function keepHelper(): string", web_cloud)
 
+            srv_has_cloud = (root / "apps/server/src/cloud/hasCloudPublicConfig.ts").read_text(
+                encoding="utf-8"
+            )
+            self.assertIn("export const hasCloudPublicConfig: boolean = false;", srv_has_cloud)
             srv_cloud = (root / "apps/server/src/cloud/publicConfig.ts").read_text(encoding="utf-8")
-            self.assertIn("export const hasCloudPublicConfig: boolean = false;", srv_cloud)
             self.assertIn("return null;", srv_cloud)
+            self.assertIn("export { hasCloudPublicConfig };", srv_cloud)
 
             # Rules 7 & 8 MUST remain untouched!
             self.assertEqual(
@@ -624,7 +633,7 @@ class TestPatchSourceTree(unittest.TestCase):
 
             # Second patch run must be strictly idempotent.
             second_results = patch_source_tree(root)
-            self.assertEqual(len(second_results), 10)
+            self.assertEqual(len(second_results), 11)
             self.assertTrue(all((not r.changed) and r.already_patched for r in second_results))
 
     def test_legacy_v0111_signatures_fail_fast(self) -> None:
@@ -699,6 +708,10 @@ class TestPatchSourceTree(unittest.TestCase):
                 SAMPLE_WEB_PUBLIC_CONFIG_TS,
             )
             self.assertEqual(
+                (root / "apps/server/src/cloud/hasCloudPublicConfig.ts").read_text(encoding="utf-8"),
+                SAMPLE_SERVER_HAS_CLOUD_PUBLIC_CONFIG_TS,
+            )
+            self.assertEqual(
                 (root / "apps/server/src/cloud/publicConfig.ts").read_text(encoding="utf-8"),
                 SAMPLE_SERVER_PUBLIC_CONFIG_TS,
             )
@@ -709,7 +722,7 @@ class TestPatchSourceTree(unittest.TestCase):
             _write_mock_tree(root, legacy_v0111=False)
 
             results = patch_source_tree(root, PatchOptions(dry_run=True))
-            self.assertEqual(len(results), 10)
+            self.assertEqual(len(results), 11)
             self.assertTrue(all(r.changed and not r.already_patched for r in results))
             self.assertTrue(all(r.summary.startswith("dry-run:") for r in results))
             self.assertEqual(

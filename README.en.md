@@ -19,7 +19,7 @@ The build toolchain uses Python 3.10+ standard library only (zero third-party Py
 
 All source modifications are split into two standard `.patch` files that you can inspect line by line:
 
-- **Telemetry & outbound cleanup** ([`aur/0001-strip-telemetry.patch`](aur/0001-strip-telemetry.patch), 8 files):
+- **Telemetry & outbound cleanup** ([`aur/0001-strip-telemetry.patch`](aur/0001-strip-telemetry.patch), 9 files):
   - `apps/server/src/telemetry/AnalyticsService.ts`
   - `apps/server/src/telemetry/Identify.ts`
   - `apps/web/src/connection/platform.ts`
@@ -27,6 +27,7 @@ All source modifications are split into two standard `.patch` files that you can
   - `packages/shared/src/relayTracing.ts`
   - `apps/desktop/src/updates/DesktopUpdatePolicy.ts`
   - `apps/web/src/cloud/publicConfig.ts`
+  - `apps/server/src/cloud/hasCloudPublicConfig.ts`
   - `apps/server/src/cloud/publicConfig.ts`
 - **Linux source-build compatibility fixes** ([`aur/0002-linux-build-compat.patch`](aur/0002-linux-build-compat.patch), 2 files):
   - `apps/web/src/index.css` (excludes `../node_modules` so Tailwind CSS v4 does not scan dependencies and blow up memory when building from a source tarball)
@@ -41,7 +42,7 @@ All source modifications are split into two standard `.patch` files that you can
 | `apps/web/src/connection/platform.ts`<br>`packages/client-runtime/src/authorization/remote.ts` | Stores a device ID (`t3code:analytics-device-id`) in browser `localStorage` and attaches it to WebSocket URLs | **Stripped** | Removed frontend device ID storage and cleared owner/device tracking parameters from WebSocket requests | Stops the frontend from generating or transmitting a device fingerprint |
 | `packages/shared/src/relayTracing.ts` | Exports OpenTelemetry trace spans to Axiom (with `X-Axiom-Dataset`) when relay tracing is configured | **Stripped** | Removed trace exporting and kept normal execution pass-through only | Prevents sending diagnostic trace logs to third-party services |
 | `apps/desktop/src/updates/DesktopUpdatePolicy.ts` | Enables desktop auto-update and nightly update checks by default | **Modified** | Locked default update policy to disabled (`mode: "off"`) and turned off nightly update checks | Prevents silent background update checks and avoids bypassing your system package manager |
-| `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | Reads Clerk login keys and T3 Connect cloud relay/tracing settings | **Modified** | Locked cloud config flags to disabled and relay tracing config resolvers to empty | Disables cloud account login and relay hooks for local-only use |
+| `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/hasCloudPublicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | Reads Clerk login keys and T3 Connect cloud relay/tracing settings | **Modified** | Locked cloud config flags to disabled and relay tracing config resolvers to empty | Disables cloud account login and relay hooks for local-only use |
 | `apps/server/src/provider/ModelManifest.ts` | Fetches the public model list and capabilities from GitHub | **Kept as-is** | Unchanged | Read-only public metadata so local agents recognize newly released models and context windows |
 | `apps/server/src/usage/UsageService.ts` | Fetches LiteLLM's public model pricing table from GitHub | **Kept as-is** | Unchanged | Read-only public pricing data used only for local token cost estimates; no user data is uploaded |
 

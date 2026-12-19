@@ -19,7 +19,7 @@
 
 补丁拆分为两份标准 `.patch` 文件，你可以直接打开审阅每一行改动：
 
-- **去遥测与外联清理**（[`aur/0001-strip-telemetry.patch`](aur/0001-strip-telemetry.patch)，共 8 个文件）：
+- **去遥测与外联清理**（[`aur/0001-strip-telemetry.patch`](aur/0001-strip-telemetry.patch)，共 9 个文件）：
   - `apps/server/src/telemetry/AnalyticsService.ts`
   - `apps/server/src/telemetry/Identify.ts`
   - `apps/web/src/connection/platform.ts`
@@ -27,6 +27,7 @@
   - `packages/shared/src/relayTracing.ts`
   - `apps/desktop/src/updates/DesktopUpdatePolicy.ts`
   - `apps/web/src/cloud/publicConfig.ts`
+  - `apps/server/src/cloud/hasCloudPublicConfig.ts`
   - `apps/server/src/cloud/publicConfig.ts`
 - **Linux 源码编译兼容修复**（[`aur/0002-linux-build-compat.patch`](aur/0002-linux-build-compat.patch)，共 2 个文件）：
   - `apps/web/src/index.css`（排除 `../node_modules`，避免从源码压缩包编译时 Tailwind 扫描依赖目录导致内存暴涨）
@@ -41,7 +42,7 @@
 | `apps/web/src/connection/platform.ts`<br>`packages/client-runtime/src/authorization/remote.ts` | 在前端 `localStorage` 里存设备 ID（`t3code:analytics-device-id`），并随连接请求发给服务端 | **已剥离** | 删掉前端读写设备 ID 的逻辑，让请求附带的设备识别参数恒为空 | 防止前端界面继续生成或回传设备标识 |
 | `packages/shared/src/relayTracing.ts` | 通过 OpenTelemetry / Axiom 上报中继链路追踪日志（含 `X-Axiom-Dataset`） | **已剥离** | 移除追踪数据上报逻辑，仅保留正常业务流程透传 | 避免运行过程向第三方追踪平台发送日志 |
 | `apps/desktop/src/updates/DesktopUpdatePolicy.ts` | 桌面端默认开启自动检查更新与夜间版更新检查 | **已修改** | 将默认更新策略改为关闭（`mode: "off"`），并关闭夜间版更新检查 | 避免后台静默联网查更新，同时防止绕过系统包管理器更新软件 |
-| `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | 读取 Clerk 登录配置与 T3 Connect 云端中继/追踪配置 | **已修改** | 将云端配置开关固定为关闭、追踪配置固定返回空 | 关闭云端账号登录与中继遥测入口，保持纯本地运行 |
+| `apps/web/src/cloud/publicConfig.ts`<br>`apps/server/src/cloud/hasCloudPublicConfig.ts`<br>`apps/server/src/cloud/publicConfig.ts` | 读取 Clerk 登录配置与 T3 Connect 云端中继/追踪配置 | **已修改** | 将云端配置开关固定为关闭、追踪配置固定返回空 | 关闭云端账号登录与中继遥测入口，保持纯本地运行 |
 | `apps/server/src/provider/ModelManifest.ts` | 从 GitHub 拉取公开的模型列表与能力说明 | **刻意保留** | 不修改 | 只读公开元数据，用于让本地代理正确识别最新模型的能力与上下文长度 |
 | `apps/server/src/usage/UsageService.ts` | 从 LiteLLM 仓库拉取公开的模型单价表 | **刻意保留** | 不修改 | 只读公开价格表，仅在本地估算 Token 费用，不上传任何用户数据 |
 

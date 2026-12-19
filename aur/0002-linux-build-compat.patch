@@ -7,9 +7,9 @@ diff --git a/apps/web/src/index.css b/apps/web/src/index.css
  @layer theme, base, clerk, components, utilities;
  @import "tailwindcss";
 +@source not "../node_modules";
+ /* The terminal surface builds its DOM with utility classes from the shared package. */
+ @source "../../../packages/terminal-ghostty/src";
  
- /* Resizing changes this value every frame. Only width consumers opt into inheriting it. */
- @property --resizable-width {
 diff --git a/scripts/linux-glibc.ts b/scripts/linux-glibc.ts
 --- a/scripts/linux-glibc.ts
 +++ b/scripts/linux-glibc.ts

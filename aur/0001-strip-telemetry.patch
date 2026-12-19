@@ -584,10 +584,10 @@ diff --git a/apps/web/src/connection/platform.ts b/apps/web/src/connection/platf
 +++ b/apps/web/src/connection/platform.ts
 @@ -1,3 +1,4 @@
 +// @t3-no-telemetry-patched
- import { msg } from "gt-react";
+ import { getMessages, msg } from "gt-react";
  import {
    ClientCapabilities,
-@@ -389,20 +390,9 @@
+@@ -403,20 +404,9 @@
    },
  );
  
@@ -617,7 +617,7 @@ diff --git a/packages/client-runtime/src/authorization/remote.ts b/packages/clie
  import {
    AuthAccessTokenType,
    type AuthClientPresentationMetadata,
-@@ -52,15 +53,7 @@
+@@ -53,15 +54,7 @@
   * Tells the environment, for analytics, which T3 Connect account and device
   * are connecting, so it can count the environment as theirs.
   */
@@ -930,6 +930,24 @@ diff --git a/apps/web/src/cloud/publicConfig.ts b/apps/web/src/cloud/publicConfi
  }
  
  export function resolveRelayClerkTokenOptions() {
+diff --git a/apps/server/src/cloud/hasCloudPublicConfig.ts b/apps/server/src/cloud/hasCloudPublicConfig.ts
+--- a/apps/server/src/cloud/hasCloudPublicConfig.ts
++++ b/apps/server/src/cloud/hasCloudPublicConfig.ts
+@@ -1,3 +1,4 @@
++// @t3-no-telemetry-patched
+ import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
+ 
+ declare const __T3CODE_BUILD_RELAY_URL__: string | undefined;
+@@ -25,8 +26,4 @@
+     : __T3CODE_BUILD_CLERK_CLI_OAUTH_CLIENT_ID__,
+ );
+ 
+-export const hasCloudPublicConfig = Boolean(
+-  (normalizeSecureRelayUrl(process.env.T3CODE_RELAY_URL ?? "") ?? buildTimeRelayUrl) &&
+-  (process.env.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() || buildTimeClerkPublishableKey) &&
+-  (process.env.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID?.trim() || buildTimeClerkCliOAuthClientId),
+-);
++export const hasCloudPublicConfig: boolean = false;
 diff --git a/apps/server/src/cloud/publicConfig.ts b/apps/server/src/cloud/publicConfig.ts
 --- a/apps/server/src/cloud/publicConfig.ts
 +++ b/apps/server/src/cloud/publicConfig.ts
@@ -938,7 +956,7 @@ diff --git a/apps/server/src/cloud/publicConfig.ts b/apps/server/src/cloud/publi
  import {
    connectLoopbackRedirectUri,
    CONNECT_OAUTH_SCOPES,
-@@ -86,19 +87,12 @@
+@@ -73,19 +74,12 @@
  export function resolveRelayClientTracingConfig(
    env: Readonly<Record<string, string | undefined>> = process.env,
    fallback = buildTimeRelayClientTracing,
@@ -964,13 +982,3 @@ diff --git a/apps/server/src/cloud/publicConfig.ts b/apps/server/src/cloud/publi
  }
  
  function makeRelayUrlConfig(fallback = buildTimeRelayUrl) {
-@@ -218,8 +212,4 @@
- 
- export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();
- 
--export const hasCloudPublicConfig = Boolean(
--  (normalizeSecureRelayUrl(process.env.T3CODE_RELAY_URL ?? "") ?? buildTimeRelayUrl) &&
--  (process.env.T3CODE_CLERK_PUBLISHABLE_KEY?.trim() || buildTimeClerkPublishableKey) &&
--  (process.env.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID?.trim() || buildTimeClerkCliOAuthClientId),
--);
-+export const hasCloudPublicConfig: boolean = false;
